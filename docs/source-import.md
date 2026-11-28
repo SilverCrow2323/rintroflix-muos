@@ -55,3 +55,9 @@ The source sanity workflow passing does **not** mean the application is complete
 ## Next integration milestone
 
 Import the remaining UI/player modules and assets, then add the complete test suite and release builder. Only after that should CI run Python compilation, unit tests, shell validation, archive CRC/content checks and the private-URL scan before producing a .muxapp.
+
+## Evening integration evidence — 2026-11-28
+
+- Verified [application workflow run #46165215050](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46165215050) on commit `5d530b6`.
+- Passed: runtime entry-point checks, Python compilation, shell-script validation, add-on archive security regressions and imported core-module checks.
+- This validates the current mirror only. It does not establish parity with the complete 2.6.4 working tree, availability/licensing of missing artwork and fonts, live IPTV/network behavior or playback on muOS hardware.
