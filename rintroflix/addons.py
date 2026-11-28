@@ -92,13 +92,23 @@ class AddonAPI:
 class AddonManager:
     def __init__(self, app):
         self.app = app
-        self.root = C.ADDON_DIR
-        self.root.mkdir(parents=True, exist_ok=True)
+        self.root = Path(C.ADDON_DIR)
+        self._ensure_root(create=True)
         self.items = []
         self.actions = []
         self.sources = []
         self.errors = []
         self.discover(load_enabled=False)
+
+    def _ensure_root(self, create=False):
+        """Require the add-on storage root to remain a real directory."""
+        if self.root.is_symlink():
+            raise AddonError("Add-on storage root must not be a symbolic link")
+        if create:
+            self.root.mkdir(parents=True, exist_ok=True)
+        if self.root.is_symlink() or not self.root.is_dir():
+            raise AddonError("Add-on storage root must be a real directory")
+        return self.root
 
     @staticmethod
     def _read_manifest(folder):
@@ -162,10 +172,11 @@ class AddonManager:
         return data
 
     def discover(self, load_enabled=False):
+        root = self._ensure_root()
         enabled = set(self.app.cfg.get("enabled_addons", []))
         self.items = []
         self.errors = []
-        for folder in sorted(self.root.iterdir()) if self.root.exists() else []:
+        for folder in sorted(root.iterdir()):
             if not folder.is_dir() or folder.name.startswith("."):
                 continue
             try:
@@ -251,6 +262,7 @@ class AddonManager:
             return True
 
     def load_enabled(self):
+        self._ensure_root()
         self.actions = []
         self.sources = []
         enabled = set(self.app.cfg.get("enabled_addons", []))
@@ -340,21 +352,26 @@ class AddonManager:
         self.discover(load_enabled=False)
 
     def remove(self, addon_id):
+        root = self._ensure_root()
         item = next((x for x in self.items if x["manifest"]["id"] == addon_id), None)
         if not item:
             return False
-        shutil.rmtree(item["folder"])
+        folder = item["folder"]
+        if folder.is_symlink() or folder.parent != root:
+            raise AddonError("Add-on directory is not a direct child of the storage root")
+        shutil.rmtree(folder)
         self.set_enabled(addon_id, False)
         self.discover(load_enabled=False)
         return True
 
     def install_archive(self, archive_path):
+        root = self._ensure_root()
         source = Path(archive_path)
         if not source.is_file() or source.stat().st_size > MAX_ARCHIVE_BYTES:
             raise AddonError("Archive missing or larger than 12 MB")
         if source.suffix.lower() not in (".zip", ".rfxaddon"):
             raise AddonError("Choose a .rfxaddon or .zip package")
-        staging = Path(tempfile.mkdtemp(prefix=".addon-install-", dir=str(self.root)))
+        staging = Path(tempfile.mkdtemp(prefix=".addon-install-", dir=str(root)))
         try:
             with zipfile.ZipFile(source, "r") as archive:
                 members = archive.infolist()
@@ -436,7 +453,7 @@ class AddonManager:
                     if copied != info.file_size:
                         raise AddonError("Archive entry size does not match its directory record")
             manifest = self._read_manifest(staging)
-            destination = self.root / manifest["id"]
+            destination = root / manifest["id"]
             if destination.exists():
                 raise AddonError("An add-on with this ID is already installed")
             staging.rename(destination)
