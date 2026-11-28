@@ -61,3 +61,7 @@ Import the remaining UI/player modules and assets, then add the complete test su
 - Verified [application workflow run #46165215050](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46165215050) on commit `5d530b6`.
 - Passed: runtime entry-point checks, Python compilation, shell-script validation, add-on archive security regressions and imported core-module checks.
 - This validates the current mirror only. It does not establish parity with the complete 2.6.4 working tree, availability/licensing of missing artwork and fonts, live IPTV/network behavior or playback on muOS hardware.
+
+## Evening hardening — 2026-11-28
+
+The add-on manager now rejects a symlinked storage root during initialization and re-checks it before discovery, activation, removal and archive installation. New regression tests cover constructor rejection and a root replaced by a symlink before installation. This hardening does not resolve the incomplete 2.6.4 source mirror, artwork/font provenance or live playback qualification.
