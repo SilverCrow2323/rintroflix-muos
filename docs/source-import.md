@@ -64,4 +64,5 @@ Import the remaining UI/player modules and assets, then add the complete test su
 
 ## Evening hardening — 2026-11-28
 
-The add-on manager now rejects a symlinked storage root during initialization and re-checks it before discovery, activation, removal and archive installation. New regression tests cover constructor rejection and a root replaced by a symlink before installation. This hardening does not resolve the incomplete 2.6.4 source mirror, artwork/font provenance or live playback qualification.
+- The add-on manager rejects symlinked storage roots during initialization and re-checks them before discovery, activation, removal and archive installation. The complete application compile/source workflow passed with the new regression tests. This does not resolve the incomplete 2.6.4 mirror or qualify live IPTV/playback on muOS hardware.
+- Workflow evidence: [#46181658097](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46181658097).
