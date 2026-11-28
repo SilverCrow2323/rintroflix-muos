@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from rintroflix.addons import AddonError, AddonManager
+from rintroflix import addons as addons_module
 
 
 def manager_at(root: Path) -> AddonManager:
@@ -27,6 +28,50 @@ def write_manifest(folder: Path, entrypoint="addon.py"):
         }),
         encoding="utf-8",
     )
+
+
+def test_manager_refuses_symlinked_addon_storage_root(tmp_path, monkeypatch):
+    real = tmp_path / "real-addons"
+    real.mkdir()
+    alias = tmp_path / "addons"
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    class FakeConfig:
+        def get(self, key, default=None):
+            return default
+
+    class FakeApp:
+        cfg = FakeConfig()
+
+    monkeypatch.setattr(addons_module.C, "ADDON_DIR", alias)
+    with pytest.raises(AddonError, match="storage root must not be a symbolic link"):
+        AddonManager(FakeApp())
+
+    assert list(real.iterdir()) == []
+
+
+def test_install_rechecks_addon_storage_root_before_writing(tmp_path):
+    real = tmp_path / "real-addons"
+    real.mkdir()
+    alias = tmp_path / "addons-alias"
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    manager = manager_at(alias)
+    archive_path = tmp_path / "valid.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("addon.json", _valid_manifest())
+        archive.writestr("addon.py", "def register(api): return []")
+
+    with pytest.raises(AddonError, match="storage root must not be a symbolic link"):
+        manager.install_archive(archive_path)
+
+    assert list(real.iterdir()) == []
 
 
 def test_manifest_entrypoint_cannot_escape_through_a_symlink(tmp_path):
