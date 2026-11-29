@@ -83,3 +83,12 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Run shell syntax checks, add-on archive security regressions and imported core-module validation.
 - Evidence: [application CI run #46277082302](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46277082302) passed.
 - Next gate: reconcile the GitHub mirror with the full 2.6.4 working tree, audit artwork/font licensing and test IPTV, local media, network loss and add-on install/rollback on physical muOS hardware.
+
+
+## Add-on storage-root parent hardening — 2026-11-29
+
+- [x] Reject a symlink in any existing parent component of the configured add-on storage root before directory creation or archive staging.
+- [x] Re-check the lexical path after root creation so the returned storage path is still free of symlink components.
+- [x] Add host regressions for constructor-time refusal and install-time revalidation; both assert that the symlink target is not modified.
+- [ ] Verify the updated archive/dependency regression suite and source compile on this PR head.
+- The add-on store remains local and unsigned: this does not authenticate publishers, sandbox Python add-ons or certify physical muOS behavior.
