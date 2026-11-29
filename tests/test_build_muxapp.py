@@ -69,6 +69,7 @@ def test_builder_rejects_symlinked_source_directory(tmp_path):
     outside.mkdir()
     (outside / "payload.bin").write_bytes(b"outside")
     resources = root / "resources"
+    (resources / "asset.dat").unlink()
     resources.rmdir()
     try:
         resources.symlink_to(outside, target_is_directory=True)
@@ -102,3 +103,27 @@ def test_archive_validator_rejects_symlinks_and_traversal(tmp_path):
     errors = validate_archive(archive_path)
     assert any("non-regular entry" in error for error in errors)
     assert any("unsafe archive path" in error for error in errors)
+
+
+def test_builder_rejects_symlinked_source_root(tmp_path):
+    root = make_source_tree(tmp_path / "source")
+    alias = tmp_path / "source-alias"
+    try:
+        alias.symlink_to(root, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable")
+    with pytest.raises(PackageBuildError, match="symbolic link"):
+        build_package(tmp_path / "dist" / "unsafe.muxapp", alias)
+
+
+def test_builder_rejects_symlinked_output_parent(tmp_path):
+    root = make_source_tree(tmp_path / "source")
+    real = tmp_path / "real-output"
+    real.mkdir()
+    alias = tmp_path / "output-alias"
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable")
+    with pytest.raises(PackageBuildError, match="symbolic link"):
+        build_package(alias / "unsafe.muxapp", root)
