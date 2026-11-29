@@ -233,3 +233,47 @@ def test_install_rejects_archive_beneath_symlinked_parent(tmp_path):
     with pytest.raises(AddonError, match="Archive path contains a symbolic link"):
         manager_at(root).install_archive(alias_dir / "valid.zip")
     assert list(root.iterdir()) == []
+
+
+def test_manager_refuses_addon_root_beneath_symlinked_parent(tmp_path, monkeypatch):
+    real = tmp_path / "real-parent"
+    real.mkdir()
+    alias = tmp_path / "alias-parent"
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    class FakeConfig:
+        def get(self, key, default=None):
+            return default
+
+    class FakeApp:
+        cfg = FakeConfig()
+
+    monkeypatch.setattr(addons_module.C, "ADDON_DIR", alias / "addons")
+    with pytest.raises(AddonError, match="storage root path contains a symbolic link"):
+        AddonManager(FakeApp())
+
+    assert not (real / "addons").exists()
+
+
+def test_install_rechecks_addon_root_parent_before_staging(tmp_path):
+    real = tmp_path / "real-parent"
+    real.mkdir()
+    alias = tmp_path / "alias-parent"
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    manager = manager_at(alias / "addons")
+    archive_path = tmp_path / "valid.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("addon.json", _valid_manifest())
+        archive.writestr("addon.py", "def register(api): return []")
+
+    with pytest.raises(AddonError, match="storage root path contains a symbolic link"):
+        manager.install_archive(archive_path)
+
+    assert not (real / "addons").exists()
