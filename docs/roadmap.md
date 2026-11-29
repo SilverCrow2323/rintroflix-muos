@@ -60,3 +60,12 @@ quadrantChart
 ## Definition of done
 
 A feature is not complete merely because its code compiles. It should have automated tests, clear documentation, failure-state handling and—where hardware is involved—a recorded device test.
+
+
+## Add-on dependency-safe removal — 2026-11-29
+
+- [x] Check dependency state before destructive removal by disabling the add-on first.
+- [x] Preserve installed directories and enabled configuration when an active dependent blocks removal.
+- [x] Add regression tests for blocked dependency removal and successful standalone removal.
+- Evidence: [Source sanity run #46271904431](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46271904431) passed, including the add-on archive/dependency regression suite.
+- Remaining gates: complete 2.6.4 source mirror, license review, artwork/font provenance and physical muOS playback tests.
