@@ -194,3 +194,42 @@ def test_archive_requires_exactly_one_manifest_even_with_case_variants(tmp_path)
         manager_at(root).install_archive(archive_path)
 
     assert list(root.iterdir()) == []
+
+
+
+def test_install_rejects_symlinked_archive_path(tmp_path):
+    root = tmp_path / "installed"
+    root.mkdir()
+    real_archive = tmp_path / "real.zip"
+    with zipfile.ZipFile(real_archive, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("addon.json", _valid_manifest())
+        archive.writestr("addon.py", "def register(api): return []")
+    alias = tmp_path / "alias.zip"
+    try:
+        alias.symlink_to(real_archive)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    with pytest.raises(AddonError, match="Archive path contains a symbolic link"):
+        manager_at(root).install_archive(alias)
+    assert list(root.iterdir()) == []
+
+
+def test_install_rejects_archive_beneath_symlinked_parent(tmp_path):
+    root = tmp_path / "installed"
+    root.mkdir()
+    real_dir = tmp_path / "real"
+    real_dir.mkdir()
+    archive_path = real_dir / "valid.zip"
+    with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("addon.json", _valid_manifest())
+        archive.writestr("addon.py", "def register(api): return []")
+    alias_dir = tmp_path / "alias"
+    try:
+        alias_dir.symlink_to(real_dir, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    with pytest.raises(AddonError, match="Archive path contains a symbolic link"):
+        manager_at(root).install_archive(alias_dir / "valid.zip")
+    assert list(root.iterdir()) == []
