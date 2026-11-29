@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -48,6 +49,17 @@ def _satisfies(version, constraint):
 
 class AddonError(ValueError):
     pass
+
+
+def _reject_symlink_components(path):
+    """Return an absolute path only when none of its components is a symlink."""
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    current = Path(absolute.anchor)
+    for component in absolute.parts[1:]:
+        current = current / component
+        if current.is_symlink():
+            raise AddonError("Archive path contains a symbolic link")
+    return absolute
 
 
 class AddonAPI:
@@ -369,7 +381,7 @@ class AddonManager:
 
     def install_archive(self, archive_path):
         root = self._ensure_root()
-        source = Path(archive_path)
+        source = _reject_symlink_components(archive_path)
         if not source.is_file() or source.stat().st_size > MAX_ARCHIVE_BYTES:
             raise AddonError("Archive missing or larger than 12 MB")
         if source.suffix.lower() not in (".zip", ".rfxaddon"):
