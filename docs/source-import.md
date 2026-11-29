@@ -18,9 +18,9 @@
 | rintroflix/fbdisplay.py | ✅ Imported | Optional framebuffer presentation |
 | lib/glyph_install.sh | ✅ Imported | muOS theme glyph installation |
 | mux_launch.sh | ⚠️ Imported; review required | muOS launcher and runtime discovery |
-| rintroflix/main.py | ⏳ Pending | Main application and screen workflows |
-| rintroflix/ui.py | ⏳ Pending | Pygame interface |
-| rintroflix/player.py | ⏳ Pending | MPV IPC, playback OSD and controls |
+| rintroflix/main.py | ✅ Imported | Main application and screen workflows |
+| rintroflix/ui.py | ✅ Imported | Pygame interface |
+| rintroflix/player.py | ✅ Imported | MPV IPC, playback OSD and controls |
 | rintroflix/logos.py | ✅ Imported | Asynchronous channel-logo cache |
 
 ## Automated checks
@@ -30,7 +30,7 @@ The repository now has two independent workflows:
 - [Handbook build and deployment](https://github.com/SilverCrow2323/rintroflix-muos/actions/workflows/docs.yml) — MkDocs strict build and GitHub Pages deployment.
 - [Source sanity checks](https://github.com/SilverCrow2323/rintroflix-muos/actions/workflows/source-checks.yml) — Python bytecode compilation, shell syntax validation and required-path checks for the imported subset.
 
-The source sanity workflow passing does **not** mean the application is complete: it can only compile files that are currently present in the repository. The original project reference documents are also mirrored at the repository root (`ADDON_SDK.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `BUILD-REPORT.md`, `VERSION`).
+The source sanity workflow compiles the imported runtime modules. `tools/check_source_import.py` additionally checks that every file-level status in this ledger agrees with the repository contents; its default mode permits documented pending work, while release mode rejects every pending or review-required item. The original project reference documents are also mirrored at the repository root (`ADDON_SDK.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `BUILD-REPORT.md`, `VERSION`).
 
 ## Remaining source assets and verification
 
@@ -54,4 +54,4 @@ The source sanity workflow passing does **not** mean the application is complete
 
 ## Next integration milestone
 
-Import the remaining UI/player modules and assets, then add the complete test suite and release builder. Only after that should CI run Python compilation, unit tests, shell validation, archive CRC/content checks and the private-URL scan before producing a .muxapp.
+Import the remaining licensed fonts and artwork, complete the source regression suite and release builder, and review the launcher/runtime provenance. The source ledger checker must remain green; package generation stays blocked until every pending item is resolved and physical RG35XX H validation is recorded.

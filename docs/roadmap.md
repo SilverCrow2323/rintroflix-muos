@@ -13,6 +13,13 @@ The roadmap separates delivered foundations from work that still needs implement
 | 2.8.x | Publisher signatures and trust-key management | Planned / security design required |
 | Next | Device QA, release automation and polished onboarding | Ongoing |
 
+## Source-mirror release gate
+
+- [x] Keep the source-import ledger synchronized with the checked-out runtime modules.
+- [x] Add host regression tests for missing, stale, review-required and path-traversal ledger entries.
+- [x] Make the .muxapp builder refuse release packaging while any source item remains pending or review-required.
+- [ ] Import and license the remaining fonts and artwork, complete the full application test suite, and record RG35XX H device validation.
+
 ## Priority map
 
 ```mermaid
@@ -60,3 +67,16 @@ quadrantChart
 ## Definition of done
 
 A feature is not complete merely because its code compiles. It should have automated tests, clear documentation, failure-state handling and—where hardware is involved—a recorded device test.
+
+## Release readiness verification — 2026-11-28
+
+### 2.6.x safety hardening (maintenance gate)
+
+- [x] Reject symlinked add-on storage roots during manager initialization and re-check the root before discovery, activation, removal and archive installation.
+- [x] Add host regressions for a symlinked root at construction and a root replaced by a symlink before installation.
+- [x] Keep archive member-count, expanded-size, per-file-size, compression-ratio, path and entrypoint checks in the add-on install path.
+- [x] Verify the source-sanity workflow on the code branch: [run #46182407093](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46182407093) passed.
+- [ ] Import and reconcile the complete 2.6.4 working tree, including UI/player modules, artwork and fonts with verified provenance/licensing.
+- [ ] Validate installation, controller navigation, MPV playback, audio/subtitles, resume and repeated launch/exit on a physical RG35XX H / muOS device.
+
+**Release decision:** no 2.6.x maintenance release is ready until the source mirror is complete and the physical muOS playback matrix is recorded. SHA-256 integrity does not authenticate add-on publishers; signed repository metadata remains a separate future security milestone.
