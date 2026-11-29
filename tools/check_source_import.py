@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 
 def _is_path_reference(value: str) -> bool:
     value = value.strip().strip("`")
-    return bool(value) and not any(ch.isspace() for ch in value) and "(" not in value and "/" in value
+    return bool(value) and not any(ch.isspace() for ch in value) and "(" not in value and ("/" in value or "." in PurePosixPath(value).name)
 
 
 def _safe_file(root: Path, relative: str) -> tuple[Path | None, str | None]:
