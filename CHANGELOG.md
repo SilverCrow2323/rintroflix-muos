@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — add-on storage boundary hardening
+
+- Reject symlinked parent components of the configured add-on storage root before creating or staging package data.
+- Revalidate the storage-root path before every operation that uses it; host tests assert that an external symlink target remains untouched.
+
+
 ## 2.0.0 — Handheld Media Centre
 
 - Rebuilt the interface around a Kodi-inspired handheld media-centre layout.

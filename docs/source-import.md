@@ -30,7 +30,23 @@ The repository now has two independent workflows:
 - [Handbook build and deployment](https://github.com/SilverCrow2323/rintroflix-muos/actions/workflows/docs.yml) — MkDocs strict build and GitHub Pages deployment.
 - [Source sanity checks](https://github.com/SilverCrow2323/rintroflix-muos/actions/workflows/source-checks.yml) — Python bytecode compilation, shell syntax validation and required-path checks for the imported subset.
 
-The source sanity workflow passing does **not** mean the application is complete: it can only compile files that are currently present in the repository. The original project reference documents are also mirrored at the repository root (`ADDON_SDK.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `BUILD-REPORT.md`, `VERSION`).
+The source sanity workflow passing does **not** mean the application is complete: it can only compile files that are currently present in the repository.
+
+## Package builder integrity — 2026-11-29
+
+The muOS package builder now refuses symlinked source files/directories, special
+filesystem entries, duplicate archive paths, output paths inside packaged
+source trees and incomplete required runtime entry points. ZIP timestamps and
+entry ordering are fixed so identical source trees produce identical package
+hashes. The validator checks CRCs, archive-root containment, traversal and
+non-regular ZIP entries.
+
+Host regressions live in `tests/test_build_muxapp.py` and are run by the
+pull-request source-check workflow. This is packaging-integrity validation,
+not a claim that the imported source mirror is feature-complete or ready for
+a stable release. The remaining UI/player/source and physical-device gates
+above still apply.
+ The original project reference documents are also mirrored at the repository root (`ADDON_SDK.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `BUILD-REPORT.md`, `VERSION`).
 
 ## Remaining source assets and verification
 
@@ -55,3 +71,14 @@ The source sanity workflow passing does **not** mean the application is complete
 ## Next integration milestone
 
 Import the remaining UI/player modules and assets, then add the complete test suite and release builder. Only after that should CI run Python compilation, unit tests, shell validation, archive CRC/content checks and the private-URL scan before producing a .muxapp.
+
+## Evening integration evidence — 2026-11-28
+
+- Verified [application workflow run #46165215050](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46165215050) on commit `5d530b6`.
+- Passed: runtime entry-point checks, Python compilation, shell-script validation, add-on archive security regressions and imported core-module checks.
+- This validates the current mirror only. It does not establish parity with the complete 2.6.4 working tree, availability/licensing of missing artwork and fonts, live IPTV/network behavior or playback on muOS hardware.
+
+## Evening hardening — 2026-11-28
+
+- The add-on manager rejects symlinked storage roots during initialization and re-checks them before discovery, activation, removal and archive installation. The complete application compile/source workflow passed with the new regression tests. This does not resolve the incomplete 2.6.4 mirror or qualify live IPTV/playback on muOS hardware.
+- Workflow evidence: [#46181658097](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46181658097).
