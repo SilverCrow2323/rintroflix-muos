@@ -69,3 +69,10 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Add regression tests for blocked dependency removal and successful standalone removal.
 - Evidence: [Source sanity run #46271904431](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46271904431) passed, including the add-on archive/dependency regression suite.
 - Remaining gates: complete 2.6.4 source mirror, license review, artwork/font provenance and physical muOS playback tests.
+
+## Add-on archive source path hardening — 2026-11-29
+
+- [x] Reject an add-on archive path when the file itself or any parent component is a symbolic link.
+- [x] Add regression tests for direct archive symlinks and archives reached through a symlinked parent; both assert that the add-on store remains untouched.
+- Evidence: [Source sanity checks #46276740533](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46276740533) passed the complete source compile and add-on archive/dependency regression job.
+- The repository remains a partial source mirror. This does not certify playback, the full 2.6.4 application tree, add-on publisher identity or physical muOS behavior.
