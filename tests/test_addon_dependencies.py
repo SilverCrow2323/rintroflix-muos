@@ -78,3 +78,58 @@ def test_enabling_an_addon_that_closes_a_dependency_cycle_is_refused():
         manager.set_enabled("addon-b", True)
 
     assert manager.app.cfg.get("enabled_addons") == ["addon-a"]
+
+
+def test_removing_an_addon_with_enabled_dependents_preserves_its_files(tmp_path):
+    root = tmp_path / "addons"
+    root.mkdir()
+    base = root / "base"
+    dependent = root / "dependent"
+    base.mkdir()
+    dependent.mkdir()
+
+    manager = AddonManager.__new__(AddonManager)
+    manager.root = root
+    manager.app = FakeApp(("base", "dependent"))
+    manager.items = [
+        {"manifest": manifest("base"), "folder": base, "enabled": True},
+        {
+            "manifest": manifest("dependent", {"base": ">=1.0"}),
+            "folder": dependent,
+            "enabled": True,
+        },
+    ]
+    manager.actions = []
+    manager.sources = []
+    manager.errors = []
+    manager.discover = lambda **kwargs: None
+
+    with pytest.raises(AddonError, match="Disable dependent add-ons first"):
+        manager.remove("base")
+
+    assert base.is_dir()
+    assert dependent.is_dir()
+    assert manager.app.cfg.get("enabled_addons") == ["base", "dependent"]
+
+
+def test_removing_an_addon_disables_it_before_deleting_its_directory(tmp_path):
+    root = tmp_path / "addons"
+    root.mkdir()
+    folder = root / "standalone"
+    folder.mkdir()
+    (folder / "addon.py").write_text("def register(api): return []", encoding="utf-8")
+
+    manager = AddonManager.__new__(AddonManager)
+    manager.root = root
+    manager.app = FakeApp(("standalone",))
+    manager.items = [
+        {"manifest": manifest("standalone"), "folder": folder, "enabled": True}
+    ]
+    manager.actions = []
+    manager.sources = []
+    manager.errors = []
+    manager.discover = lambda **kwargs: None
+
+    assert manager.remove("standalone") is True
+    assert not folder.exists()
+    assert manager.app.cfg.get("enabled_addons") == []
