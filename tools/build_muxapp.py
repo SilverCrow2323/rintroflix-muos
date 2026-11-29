@@ -7,6 +7,11 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+try:
+    from .check_source_import import check_source_import
+except ImportError:  # Direct execution: python tools/build_muxapp.py
+    from check_source_import import check_source_import
+
 APP_DIR = "RintrofliX"
 INCLUDE_FILES = (
     "mux_launch.sh", "mux_lang.ini", "VERSION", "README.md",
@@ -51,6 +56,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="dist/RintrofliX-2.6.3.muxapp")
     args = parser.parse_args()
+    errors, pending = check_source_import(ROOT, require_complete=True)
+    if errors:
+        raise SystemExit("Release source is not complete:\\n - " + "\\n - ".join(errors))
+
     output = (ROOT / args.output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
 
