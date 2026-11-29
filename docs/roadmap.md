@@ -13,6 +13,13 @@ The roadmap separates delivered foundations from work that still needs implement
 | 2.8.x | Publisher signatures and trust-key management | Planned / security design required |
 | Next | Device QA, release automation and polished onboarding | Ongoing |
 
+## Source-mirror release gate
+
+- [x] Keep the source-import ledger synchronized with the checked-out runtime modules.
+- [x] Add host regression tests for missing, stale, review-required and path-traversal ledger entries.
+- [x] Make the .muxapp builder refuse release packaging while any source item remains pending or review-required.
+- [ ] Import and license the remaining fonts and artwork, complete the full application test suite, and record RG35XX H device validation.
+
 ## Priority map
 
 ```mermaid
