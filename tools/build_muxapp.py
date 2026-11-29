@@ -143,7 +143,10 @@ def validate_archive(path: str | Path) -> list[str]:
 
 
 def build_package(output: str | Path, root: str | Path = ROOT) -> dict[str, object]:
-    source_root = Path(root).resolve(strict=True)
+    requested_root = _reject_symlink_components(root, "source root")
+    source_root = requested_root.resolve(strict=True)
+    if not source_root.is_dir():
+        raise PackageBuildError("source root must be a directory")
     output_path = Path(output)
     if not output_path.is_absolute():
         output_path = source_root / output_path
