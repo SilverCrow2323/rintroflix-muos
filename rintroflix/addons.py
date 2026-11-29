@@ -359,8 +359,11 @@ class AddonManager:
         folder = item["folder"]
         if folder.is_symlink() or folder.parent != root:
             raise AddonError("Add-on directory is not a direct child of the storage root")
-        shutil.rmtree(folder)
+        # Disable first: set_enabled() refuses to disable an add-on while
+        # installed dependents still require it.  Deleting before that check
+        # would leave dependents pointing at a missing add-on.
         self.set_enabled(addon_id, False)
+        shutil.rmtree(folder)
         self.discover(load_enabled=False)
         return True
 
