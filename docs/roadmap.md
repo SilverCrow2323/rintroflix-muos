@@ -76,3 +76,10 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Add regression tests for direct archive symlinks and archives reached through a symlinked parent; both assert that the add-on store remains untouched.
 - Evidence: [Source sanity checks #46276740533](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46276740533) passed the complete source compile and add-on archive/dependency regression job.
 - The repository remains a partial source mirror. This does not certify playback, the full 2.6.4 application tree, add-on publisher identity or physical muOS behavior.
+
+## Add-on archive safety and runtime verification — 2026-11-29
+
+- [x] Verify all runtime entry points and compile the complete Python application source.
+- [x] Run shell syntax checks, add-on archive security regressions and imported core-module validation.
+- Evidence: [application CI run #46277082302](https://github.com/SilverCrow2323/rintroflix-muos/actions/runs/46277082302) passed.
+- Next gate: reconcile the GitHub mirror with the full 2.6.4 working tree, audit artwork/font licensing and test IPTV, local media, network loss and add-on install/rollback on physical muOS hardware.
