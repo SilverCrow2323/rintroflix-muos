@@ -51,14 +51,14 @@ class AddonError(ValueError):
     pass
 
 
-def _reject_symlink_components(path):
+def _reject_symlink_components(path, label="Archive path"):
     """Return an absolute path only when none of its components is a symlink."""
     absolute = Path(os.path.abspath(os.fspath(path)))
     current = Path(absolute.anchor)
     for component in absolute.parts[1:]:
         current = current / component
         if current.is_symlink():
-            raise AddonError("Archive path contains a symbolic link")
+            raise AddonError("%s contains a symbolic link" % label)
     return absolute
 
 
@@ -113,14 +113,16 @@ class AddonManager:
         self.discover(load_enabled=False)
 
     def _ensure_root(self, create=False):
-        """Require the add-on storage root to remain a real directory."""
+        """Require the add-on root and every existing parent to be real directories."""
         if self.root.is_symlink():
             raise AddonError("Add-on storage root must not be a symbolic link")
+        root = _reject_symlink_components(self.root, "Add-on storage root path")
         if create:
-            self.root.mkdir(parents=True, exist_ok=True)
-        if self.root.is_symlink() or not self.root.is_dir():
+            root.mkdir(parents=True, exist_ok=True)
+        root = _reject_symlink_components(root, "Add-on storage root path")
+        if root.is_symlink() or not root.is_dir():
             raise AddonError("Add-on storage root must be a real directory")
-        return self.root
+        return root
 
     @staticmethod
     def _read_manifest(folder):
