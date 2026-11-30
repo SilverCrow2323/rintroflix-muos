@@ -1,0 +1,28 @@
+import unittest
+
+from rintroflix.addons import _constraint_parts, _satisfies
+
+
+class AddonVersionConstraintTests(unittest.TestCase):
+    def test_compatible_release_with_two_components_allows_minor_updates(self):
+        self.assertTrue(_satisfies("1.9.9", "~=1.2"))
+        self.assertTrue(_satisfies("1.2.0", "~=1.2"))
+        self.assertFalse(_satisfies("2.0.0", "~=1.2"))
+
+    def test_compatible_release_with_three_components_pins_minor_line(self):
+        self.assertTrue(_satisfies("1.2.99", "~=1.2.3"))
+        self.assertTrue(_satisfies("1.2.3", "~=1.2.3"))
+        self.assertFalse(_satisfies("1.3.0", "~=1.2.3"))
+
+    def test_compatible_release_requires_at_least_two_components(self):
+        self.assertIsNone(_constraint_parts("~=1"))
+        self.assertFalse(_satisfies("1.5.0", "~=1"))
+
+    def test_existing_comparison_operators_keep_their_boundaries(self):
+        self.assertTrue(_satisfies("2.0.0", ">=1.9"))
+        self.assertTrue(_satisfies("1.9.9", "<2.0"))
+        self.assertTrue(_satisfies("1.2.0", "==1.2"))
+
+
+if __name__ == "__main__":
+    unittest.main()
