@@ -113,7 +113,11 @@ class AddonManager:
 
     @staticmethod
     def _read_manifest(folder):
+        if folder.is_symlink():
+            raise AddonError("Add-on package directory must not be a symlink")
         path = folder / "addon.json"
+        if path.is_symlink():
+            raise AddonError("Add-on manifest must not be a symlink")
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
@@ -133,7 +137,19 @@ class AddonManager:
         p = PurePosixPath(entry)
         if p.is_absolute() or ".." in p.parts or not entry.endswith(".py"):
             raise AddonError("Invalid add-on entry point")
-        if not (folder / Path(*p.parts)).is_file():
+        entry_path = folder.joinpath(*p.parts)
+        current = folder
+        for part in p.parts:
+            current = current / part
+            if current.is_symlink():
+                raise AddonError("Add-on entry point must not traverse symlinks")
+        try:
+            resolved_folder = folder.resolve(strict=True)
+            resolved_entry = entry_path.resolve(strict=True)
+            resolved_entry.relative_to(resolved_folder)
+        except (OSError, ValueError):
+            raise AddonError("Add-on entry point is missing or escapes its package")
+        if not resolved_entry.is_file():
             raise AddonError("Add-on entry point is missing")
         data.setdefault("name", addon_id)
         data.setdefault("version", "0.0.0")
