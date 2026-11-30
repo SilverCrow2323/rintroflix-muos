@@ -68,3 +68,11 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Reject the underspecified `~=1` form during manifest validation instead of silently treating it as a valid dependency constraint.
 - [x] Add a standard-library unittest matrix and run it in source-sanity CI.
 - [ ] Complete the 2.6.4 source mirror, select and document a project license, and validate add-on execution/playback on physical muOS hardware.
+
+
+## 2026-11-30 — installed add-on path integrity
+
+- [x] Reject symlinked add-on directories/manifests and symlink traversal in installed Python entrypoints.
+- [x] Resolve entrypoints strictly and require the resolved file to remain inside its package directory.
+- [x] Add positive nested-entrypoint coverage plus manifest, entrypoint and parent-component symlink regressions.
+- [ ] Complete the 2.6.4 source mirror and test add-on activation on physical muOS; path checks do not sandbox trusted Python code.
