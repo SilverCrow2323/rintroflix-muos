@@ -28,18 +28,32 @@ def _version_tuple(value):
     return tuple((list(map(int, match.group(1).split("."))) + [0, 0])[:3])
 
 
-def _satisfies(version, constraint):
+def _constraint_parts(constraint):
     match = CONSTRAINT_RE.fullmatch(str(constraint or ""))
     if not match:
-        return False
+        return None
     operator, wanted = match.groups()
-    actual, expected = _version_tuple(version), _version_tuple(wanted)
     operator = operator or "=="
+    # PEP 440's compatible-release operator needs at least major.minor.
+    if operator == "~=" and len(wanted.split(".")) < 2:
+        return None
+    return operator, wanted
+
+
+def _satisfies(version, constraint):
+    parsed = _constraint_parts(constraint)
+    if parsed is None:
+        return False
+    operator, wanted = parsed
+    actual, expected = _version_tuple(version), _version_tuple(wanted)
     if operator == ">=": return actual >= expected
     if operator == "<=": return actual <= expected
     if operator == ">": return actual > expected
     if operator == "<": return actual < expected
-    if operator == "~=": return actual >= expected and actual[:2] == expected[:2]
+    if operator == "~=":
+        components = len(wanted.split("."))
+        upper = (expected[0] + 1, 0, 0) if components == 2 else (expected[0], expected[1] + 1, 0)
+        return actual >= expected and actual < upper
     return actual == expected
 
 
@@ -133,13 +147,13 @@ class AddonManager:
         if not isinstance(requires, dict):
             raise AddonError("requires must be an object")
         app_constraint = requires.get("rintroflix", "")
-        if app_constraint and not CONSTRAINT_RE.fullmatch(str(app_constraint)):
+        if app_constraint and _constraint_parts(app_constraint) is None:
             raise AddonError("Invalid RintrofliX version constraint")
         addon_requirements = requires.get("addons", {})
         if not isinstance(addon_requirements, dict):
             raise AddonError("requires.addons must be an object")
         for dependency_id, constraint in addon_requirements.items():
-            if not ID_RE.fullmatch(str(dependency_id)) or not CONSTRAINT_RE.fullmatch(str(constraint)):
+            if not ID_RE.fullmatch(str(dependency_id)) or _constraint_parts(constraint) is None:
                 raise AddonError("Invalid add-on dependency declaration")
         data["requires"] = {"rintroflix": app_constraint, "addons": addon_requirements}
         return data
