@@ -60,3 +60,11 @@ quadrantChart
 ## Definition of done
 
 A feature is not complete merely because its code compiles. It should have automated tests, clear documentation, failure-state handling and—where hardware is involved—a recorded device test.
+
+
+## 2026-11-30 — add-on compatibility constraints
+
+- [x] Implement PEP 440-compatible `~=` upper bounds: `~=1.2` accepts the 1.x line; `~=1.2.3` accepts only the 1.2.x line.
+- [x] Reject the underspecified `~=1` form during manifest validation instead of silently treating it as a valid dependency constraint.
+- [x] Add a standard-library unittest matrix and run it in source-sanity CI.
+- [ ] Complete the 2.6.4 source mirror, select and document a project license, and validate add-on execution/playback on physical muOS hardware.
