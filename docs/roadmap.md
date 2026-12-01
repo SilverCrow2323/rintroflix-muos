@@ -92,3 +92,12 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Make dependency comparison fail closed for non-string versions and suffix forms whose ordering is not implemented by the lightweight numeric comparator.
 - [x] Add host regressions for boolean/string/float API versions, prerelease/build suffixes and non-string values.
 - [ ] Implement a fully specified version-ordering library only after its compatibility and licensing impact is reviewed; validate the full 2.6.4 source mirror and physical muOS playback separately.
+
+
+## 2026-12-01 — add-on capability manifest contract
+
+- [x] Validate capability declarations as a list of unique supported names.
+- [x] Restrict source and playback declarations to API v2 while preserving API v1 actions/settings/notification/logging capabilities.
+- [x] Add positive and negative host regressions for API version compatibility, unknown capabilities, duplicates and invalid field types.
+- [x] Keep the API-version regression inside the discovered unittest class so CI actually executes it.
+- [ ] Validate third-party add-on compatibility and activation on physical muOS; metadata checks do not sandbox Python code.
