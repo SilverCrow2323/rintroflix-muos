@@ -16,6 +16,15 @@ class PlaylistBoundsTests(unittest.TestCase):
         )
         self.assertEqual([item.name for item in playlist.channels], ["HTTPS channel", "UDP channel"])
 
+    def test_invalid_ports_are_rejected_for_stream_epg_and_logo_urls(self):
+        playlist = m3u.parse_m3u(
+            '#EXTM3U url-tvg="https://example.org:99999/epg.xml"\\n'
+            '#EXTINF:-1 tvg-logo="https://example.org:99999/logo.png",Bad channel\\n'
+            'https://example.org:99999/live.m3u8\\n'
+        )
+        self.assertEqual(playlist.epg_urls, [])
+        self.assertEqual(playlist.channels, [])
+
     def test_epg_sources_are_http_only_deduplicated_and_bounded(self):
         with patch.object(m3u, "MAX_EPG_URLS", 2):
             playlist = m3u.parse_m3u(
