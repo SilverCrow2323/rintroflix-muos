@@ -22,10 +22,12 @@ CONSTRAINT_RE = re.compile(r"^(>=|<=|==|>|<|~=)?\s*(\d+(?:\.\d+){0,2})$")
 
 
 def _version_tuple(value):
-    match = re.match(r"^(\d+(?:\.\d+){0,2})", str(value or ""))
+    if not isinstance(value, str):
+        return None
+    match = re.fullmatch(r"\d+(?:\.\d+){0,2}", value)
     if not match:
-        return (0, 0, 0)
-    return tuple((list(map(int, match.group(1).split("."))) + [0, 0])[:3])
+        return None
+    return tuple((list(map(int, value.split("."))) + [0, 0])[:3])
 
 
 def _constraint_parts(constraint):
@@ -46,6 +48,8 @@ def _satisfies(version, constraint):
         return False
     operator, wanted = parsed
     actual, expected = _version_tuple(version), _version_tuple(wanted)
+    if actual is None or expected is None:
+        return False
     if operator == ">=": return actual >= expected
     if operator == "<=": return actual <= expected
     if operator == ">": return actual > expected
@@ -127,10 +131,10 @@ class AddonManager:
         addon_id = str(data.get("id", ""))
         if not ID_RE.fullmatch(addon_id):
             raise AddonError("Invalid add-on ID")
-        try:
-            api_version = int(data.get("api_version", 0))
-        except (TypeError, ValueError):
-            raise AddonError("Invalid add-on API version")
+        raw_api_version = data.get("api_version", 0)
+        if isinstance(raw_api_version, bool) or not isinstance(raw_api_version, int):
+            raise AddonError("Add-on API version must be an integer")
+        api_version = raw_api_version
         if api_version not in SUPPORTED_API_VERSIONS:
             raise AddonError("Unsupported add-on API version (supported: 1, 2)")
         entry = str(data.get("entrypoint", "addon.py"))
