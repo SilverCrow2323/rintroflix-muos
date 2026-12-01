@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Run source-sanity CI for pull requests that change regression tests.
 - Reject embedded whitespace and Unicode control/format characters in stream, XMLTV and logo URLs before URL parsing.
 
 - Reject malformed and out-of-range ports in stream, logo and XMLTV playlist URLs.
