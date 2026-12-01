@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Bound M3U/M3U8 playlist input, line length, channel count, XMLTV URLs and per-channel HTTP headers.
+- Reject unsupported stream URL schemes and non-HTTP logo/EPG URLs before handing entries to the player.
+
+
 ## 2.0.0 — Handheld Media Centre
 
 - Rebuilt the interface around a Kodi-inspired handheld media-centre layout.
