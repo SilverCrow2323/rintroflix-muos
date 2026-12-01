@@ -6,10 +6,10 @@ from pathlib import Path
 from rintroflix.addons import AddonError, AddonManager
 
 
-def _write_manifest(folder, entrypoint="addon.py"):
+def _write_manifest(folder, entrypoint="addon.py", api_version=1):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "addon.json").write_text(json.dumps({
-        "id": "sample-addon", "api_version": 1, "version": "1.0.0",
+        "id": "sample-addon", "api_version": api_version, "version": "1.0.0",
         "entrypoint": entrypoint,
     }), encoding="utf-8")
 
@@ -60,3 +60,13 @@ class AddonPathIntegrityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_rejects_non_integer_addon_api_versions(self):
+        for api_version in (True, "1", 1.0):
+            with self.subTest(api_version=api_version), tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory) / "sample-addon"
+                _write_manifest(folder, api_version=api_version)
+                (folder / "addon.py").write_text("def register(api): pass\\n", encoding="utf-8")
+                with self.assertRaisesRegex(AddonError, "must be an integer"):
+                    AddonManager._read_manifest(folder)
