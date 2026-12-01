@@ -58,9 +58,44 @@ class AddonPathIntegrityTests(unittest.TestCase):
                 AddonManager._read_manifest(folder)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
+    def test_accepts_supported_api_v1_capabilities(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / "sample-addon"
+            _write_manifest(folder, capabilities=["actions", "settings"])
+            (folder / "addon.py").write_text("def register(api): return []\\n", encoding="utf-8")
+            self.assertEqual(
+                AddonManager._read_manifest(folder)["capabilities"],
+                ["actions", "settings"],
+            )
+
+    def test_accepts_source_capabilities_only_for_api_v2(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / "sample-addon"
+            _write_manifest(folder, api_version=2, capabilities=["source", "playback"])
+            (folder / "addon.py").write_text("def register(api): return []\\n", encoding="utf-8")
+            self.assertEqual(
+                AddonManager._read_manifest(folder)["capabilities"],
+                ["source", "playback"],
+            )
+
+    def test_rejects_unknown_duplicate_and_non_list_capabilities(self):
+        for capabilities in ({"source": True}, ["unknown"], ["source", "source"]):
+            with self.subTest(capabilities=capabilities), tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory) / "sample-addon"
+                _write_manifest(folder, api_version=2, capabilities=capabilities)
+                (folder / "addon.py").write_text("def register(api): return []\\n", encoding="utf-8")
+                with self.assertRaises(AddonError):
+                    AddonManager._read_manifest(folder)
+
+    def test_api_v1_cannot_declare_source_or_playback_capabilities(self):
+        for capability in ("source", "playback"):
+            with self.subTest(capability=capability), tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory) / "sample-addon"
+                _write_manifest(folder, api_version=1, capabilities=[capability])
+                (folder / "addon.py").write_text("def register(api): return []\\n", encoding="utf-8")
+                with self.assertRaisesRegex(AddonError, "require add-on API v2"):
+                    AddonManager._read_manifest(folder)
 
     def test_rejects_non_integer_addon_api_versions(self):
         for api_version in (True, "1", 1.0):
@@ -70,3 +105,7 @@ if __name__ == "__main__":
                 (folder / "addon.py").write_text("def register(api): pass\\n", encoding="utf-8")
                 with self.assertRaisesRegex(AddonError, "must be an integer"):
                     AddonManager._read_manifest(folder)
+
+
+if __name__ == "__main__":
+    unittest.main()
