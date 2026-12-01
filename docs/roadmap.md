@@ -85,3 +85,10 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Accept only supported stream schemes with a valid host; keep XMLTV and logo URLs on HTTP(S).
 - [x] Add regression coverage for bounds, unsupported schemes, control characters and bounded remote fetches.
 - [ ] Validate representative IPTV/EPG playlists and MPV playback on physical muOS hardware.
+
+## 2026-12-01 — add-on metadata type and version-order safety
+
+- [x] Require `api_version` to be a JSON integer; reject booleans, numeric strings and floating-point values instead of coercing them.
+- [x] Make dependency comparison fail closed for non-string versions and suffix forms whose ordering is not implemented by the lightweight numeric comparator.
+- [x] Add host regressions for boolean/string/float API versions, prerelease/build suffixes and non-string values.
+- [ ] Implement a fully specified version-ordering library only after its compatibility and licensing impact is reviewed; validate the full 2.6.4 source mirror and physical muOS playback separately.
