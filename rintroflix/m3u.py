@@ -34,6 +34,7 @@ def _attrs(line):
 def _has_url_host(value, schemes):
     try:
         parsed = urlparse(str(value).strip())
+        parsed.port  # Force validation of malformed or out-of-range ports.
         return parsed.scheme.lower() in schemes and bool(parsed.hostname)
     except ValueError:
         return False
