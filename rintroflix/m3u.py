@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
@@ -32,8 +33,11 @@ def _attrs(line):
 
 
 def _has_url_host(value, schemes):
+    raw = str(value).strip()
+    if any(character.isspace() or unicodedata.category(character) in {"Cc", "Cf", "Cs"} for character in raw):
+        return False
     try:
-        parsed = urlparse(str(value).strip())
+        parsed = urlparse(raw)
         parsed.port  # Force validation of malformed or out-of-range ports.
         return parsed.scheme.lower() in schemes and bool(parsed.hostname)
     except ValueError:
