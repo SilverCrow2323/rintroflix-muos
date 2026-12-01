@@ -26,3 +26,10 @@ class AddonVersionConstraintTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_version_suffixes_and_non_string_values_fail_closed(self):
+        self.assertFalse(_satisfies("1.2.3-beta", "==1.2.3"))
+        self.assertFalse(_satisfies("1.2.3+build7", "==1.2.3"))
+        self.assertFalse(_satisfies(None, ">=0"))
+        self.assertFalse(_satisfies(1, ">=0"))
