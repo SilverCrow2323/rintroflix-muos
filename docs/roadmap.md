@@ -101,3 +101,10 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Add positive and negative host regressions for API version compatibility, unknown capabilities, duplicates and invalid field types.
 - [x] Keep the API-version regression inside the discovered unittest class so CI actually executes it.
 - [ ] Validate third-party add-on compatibility and activation on physical muOS; metadata checks do not sandbox Python code.
+
+
+## 2026-12-01 — malformed playlist port rejection
+
+- [x] Force URL parser port validation before accepting stream, logo or XMLTV URLs; malformed and out-of-range ports fail closed.
+- [x] Add a regression covering the same invalid port across stream, logo and EPG metadata.
+- [ ] Validate representative IPTV/EPG playlists and MPV playback on physical muOS hardware; parser CI is not playback validation.
