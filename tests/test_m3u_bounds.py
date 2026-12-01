@@ -106,5 +106,14 @@ class PlaylistBoundsTests(unittest.TestCase):
                     m3u.load_playlist({"type": "file", "source": str(path)})
 
 
+    def test_stream_epg_and_logo_urls_reject_embedded_controls(self):
+        playlist = m3u.parse_m3u(
+            '#EXTM3U url-tvg="https://example.org/epg.xml\u202e"\n'
+            '#EXTINF:-1 tvg-logo="https://example.org/logo.png\tbad",Channel\n'
+            'https://example.org/live.m3u8\x00bad\n'
+        )
+        self.assertEqual(playlist.epg_urls, [])
+        self.assertEqual(playlist.channels, [])
+
 if __name__ == "__main__":
     unittest.main()
