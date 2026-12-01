@@ -6,12 +6,15 @@ from pathlib import Path
 from rintroflix.addons import AddonError, AddonManager
 
 
-def _write_manifest(folder, entrypoint="addon.py", api_version=1):
+def _write_manifest(folder, entrypoint="addon.py", api_version=1, capabilities=None):
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "addon.json").write_text(json.dumps({
+    manifest = {
         "id": "sample-addon", "api_version": api_version, "version": "1.0.0",
         "entrypoint": entrypoint,
-    }), encoding="utf-8")
+    }
+    if capabilities is not None:
+        manifest["capabilities"] = capabilities
+    (folder / "addon.json").write_text(json.dumps(manifest), encoding="utf-8")
 
 
 class AddonPathIntegrityTests(unittest.TestCase):
