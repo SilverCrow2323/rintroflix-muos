@@ -14,6 +14,7 @@ from . import config as C
 
 API_VERSION = 2
 SUPPORTED_API_VERSIONS = (1, 2)
+SUPPORTED_CAPABILITIES = frozenset({"actions", "notifications", "logging", "settings", "source", "playback"})
 MAX_ARCHIVE_BYTES = 12 * 1024 * 1024
 MAX_EXPANDED_BYTES = 24 * 1024 * 1024
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,47}$")
@@ -159,6 +160,17 @@ class AddonManager:
         data.setdefault("version", "0.0.0")
         data.setdefault("description", "No description provided")
         data.setdefault("capabilities", [])
+        capabilities = data["capabilities"]
+        if not isinstance(capabilities, list) or any(
+            not isinstance(item, str) or item not in SUPPORTED_CAPABILITIES
+            for item in capabilities
+        ):
+            raise AddonError("capabilities must be a list of supported capability names")
+        if len(set(capabilities)) != len(capabilities):
+            raise AddonError("Add-on capabilities must not contain duplicates")
+        if api_version == 1 and {"source", "playback"}.intersection(capabilities):
+            raise AddonError("source and playback capabilities require add-on API v2")
+        data["capabilities"] = list(capabilities)
         version = str(data.get("version", "0.0.0"))
         if not VERSION_RE.fullmatch(version):
             raise AddonError("Invalid add-on version")
