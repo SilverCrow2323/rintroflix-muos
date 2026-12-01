@@ -115,3 +115,9 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Apply the same rule to stream, XMLTV and logo URLs.
 - [x] Add a host regression covering a bidi override, tab and NUL across all three URL fields.
 - [ ] Keep live provider, TLS behavior and physical muOS playback validation separate from parser tests.
+
+## 2026-12-01 — pull-request test path coverage
+
+- [x] Include tests/** in the pull-request workflow path filter so regression-only commits run the source-sanity suite.
+- [x] Keep the source/parser path covered independently of test-only changes.
+- [ ] Require a completed workflow on the final PR head before considering the parser hardening validated.
