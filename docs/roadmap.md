@@ -76,3 +76,12 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Resolve entrypoints strictly and require the resolved file to remain inside its package directory.
 - [x] Add positive nested-entrypoint coverage plus manifest, entrypoint and parent-component symlink regressions.
 - [ ] Complete the 2.6.4 source mirror and test add-on activation on physical muOS; path checks do not sandbox trusted Python code.
+
+
+## 2026-12-01 — bounded playlist parsing
+
+- [x] Bound local and remote playlist reads to 4 MiB before parsing.
+- [x] Limit line length, channel count, XMLTV source count and per-channel HTTP header count/value size.
+- [x] Accept only supported stream schemes with a valid host; keep XMLTV and logo URLs on HTTP(S).
+- [x] Add regression coverage for bounds, unsupported schemes, control characters and bounded remote fetches.
+- [ ] Validate representative IPTV/EPG playlists and MPV playback on physical muOS hardware.
