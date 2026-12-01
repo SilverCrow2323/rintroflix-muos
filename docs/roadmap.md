@@ -108,3 +108,10 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Force URL parser port validation before accepting stream, logo or XMLTV URLs; malformed and out-of-range ports fail closed.
 - [x] Add a regression covering the same invalid port across stream, logo and EPG metadata.
 - [ ] Validate representative IPTV/EPG playlists and MPV playback on physical muOS hardware; parser CI is not playback validation.
+
+## 2026-12-01 — URL control-character rejection
+
+- [x] Reject embedded whitespace and Unicode control/format/surrogate characters before Python URL parsing can silently normalize them.
+- [x] Apply the same rule to stream, XMLTV and logo URLs.
+- [x] Add a host regression covering a bidi override, tab and NUL across all three URL fields.
+- [ ] Keep live provider, TLS behavior and physical muOS playback validation separate from parser tests.
