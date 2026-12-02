@@ -40,3 +40,8 @@ The test module is part of the repository's normal unittest discovery. Keep the 
 ## Qualification boundary
 
 These tests validate the host-side version comparison only. They do not prove compatibility with a physical muOS device, playback backend, or third-party add-on.
+
+
+## Numeric input bound
+
+Each numeric version component is limited to 1–10 decimal digits. The limit applies to both installed add-on versions and dependency constraints before integer conversion. This keeps comparison cost bounded and malformed extreme integers fail closed rather than raising a runtime conversion error.
