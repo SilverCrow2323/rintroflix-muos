@@ -129,16 +129,18 @@ class AddonManager:
             raise AddonError("Invalid addon.json: %s" % exc)
         if not isinstance(data, dict):
             raise AddonError("addon.json must contain an object")
-        addon_id = str(data.get("id", ""))
-        if not ID_RE.fullmatch(addon_id):
-            raise AddonError("Invalid add-on ID")
+        addon_id = data.get("id")
+        if not isinstance(addon_id, str) or not ID_RE.fullmatch(addon_id):
+            raise AddonError("Add-on ID must be a valid string identifier")
         raw_api_version = data.get("api_version", 0)
         if isinstance(raw_api_version, bool) or not isinstance(raw_api_version, int):
             raise AddonError("Add-on API version must be an integer")
         api_version = raw_api_version
         if api_version not in SUPPORTED_API_VERSIONS:
             raise AddonError("Unsupported add-on API version (supported: 1, 2)")
-        entry = str(data.get("entrypoint", "addon.py"))
+        entry = data.get("entrypoint", "addon.py")
+        if not isinstance(entry, str) or not entry:
+            raise AddonError("Add-on entry point must be a non-empty string")
         p = PurePosixPath(entry)
         if p.is_absolute() or ".." in p.parts or not entry.endswith(".py"):
             raise AddonError("Invalid add-on entry point")
@@ -171,9 +173,9 @@ class AddonManager:
         if api_version == 1 and {"source", "playback"}.intersection(capabilities):
             raise AddonError("source and playback capabilities require add-on API v2")
         data["capabilities"] = list(capabilities)
-        version = str(data.get("version", "0.0.0"))
-        if not VERSION_RE.fullmatch(version):
-            raise AddonError("Invalid add-on version")
+        version = data.get("version", "0.0.0")
+        if not isinstance(version, str) or not VERSION_RE.fullmatch(version):
+            raise AddonError("Add-on version must be a valid string")
         data["version"] = version
         requires = data.get("requires", {})
         if not isinstance(requires, dict):
