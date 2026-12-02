@@ -6,7 +6,9 @@ import importlib.util
 import json
 import re
 import shutil
+import stat
 import tempfile
+import unicodedata
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -17,6 +19,8 @@ SUPPORTED_API_VERSIONS = (1, 2)
 SUPPORTED_CAPABILITIES = frozenset({"actions", "notifications", "logging", "settings", "source", "playback"})
 MAX_ARCHIVE_BYTES = 12 * 1024 * 1024
 MAX_EXPANDED_BYTES = 24 * 1024 * 1024
+MAX_ARCHIVE_ENTRIES = 256
+MAX_ARCHIVE_PATH_BYTES = 240
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,47}$")
 VERSION_RE = re.compile(r"^\d+(?:\.\d+){0,2}(?:[-+][0-9A-Za-z.-]+)?$")
 CONSTRAINT_RE = re.compile(r"^(>=|<=|==|>|<|~=)?\s*(\d+(?:\.\d+){0,2})$")
@@ -368,34 +372,79 @@ class AddonManager:
             raise AddonError("Archive missing or larger than 12 MB")
         if source.suffix.lower() not in (".zip", ".rfxaddon"):
             raise AddonError("Choose a .rfxaddon or .zip package")
+        if self.root.is_symlink():
+            raise AddonError("Add-on storage directory must not be a symlink")
         staging = Path(tempfile.mkdtemp(prefix=".addon-install-", dir=str(self.root)))
         try:
             with zipfile.ZipFile(source, "r") as archive:
                 members = archive.infolist()
+                if not members:
+                    raise AddonError("Add-on archive is empty")
+                if len(members) > MAX_ARCHIVE_ENTRIES:
+                    raise AddonError("Add-on archive exceeds 256 entries")
                 expanded = sum(max(0, info.file_size) for info in members)
                 if expanded > MAX_EXPANDED_BYTES:
                     raise AddonError("Expanded package exceeds 24 MB")
-                manifest_member = next((i for i in members if PurePosixPath(i.filename).name == "addon.json"), None)
-                if not manifest_member:
-                    raise AddonError("Package does not contain addon.json")
-                prefix = str(PurePosixPath(manifest_member.filename).parent)
-                if prefix == ".":
-                    prefix = ""
+                manifest_members = [
+                    info for info in members
+                    if PurePosixPath(info.filename.rstrip("/")).name.casefold() == "addon.json"
+                ]
+                if len(manifest_members) != 1 or manifest_members[0].is_dir():
+                    raise AddonError("Package must contain exactly one regular addon.json")
+                manifest_member = manifest_members[0]
+                manifest_path = PurePosixPath(manifest_member.filename)
+                if manifest_path.name != "addon.json":
+                    raise AddonError("Add-on manifest filename must be exactly addon.json")
+                prefix_parts = manifest_path.parent.parts if str(manifest_path.parent) != "." else ()
+                seen = set()
+                entry_types = {}
                 for info in members:
-                    parts = PurePosixPath(info.filename).parts
-                    if PurePosixPath(info.filename).is_absolute() or ".." in parts:
-                        raise AddonError("Unsafe path in add-on archive")
-                    # Reject symlinks and special files.
+                    name = info.filename
+                    is_dir = info.is_dir()
+                    raw_name = name[:-1] if is_dir and name.endswith("/") else name
+                    if (
+                        not raw_name
+                        or name.startswith("/")
+                        or "\\" in name
+                        or ":" in name
+                        or len(raw_name.encode("utf-8", errors="surrogatepass")) > MAX_ARCHIVE_PATH_BYTES
+                        or any(part in {"", ".", ".."} for part in raw_name.split("/"))
+                        or any(unicodedata.category(character) in {"Cc", "Cf", "Cs"} for character in name)
+                        or raw_name != unicodedata.normalize("NFC", raw_name)
+                    ):
+                        raise AddonError("Unsafe or ambiguous path in add-on archive")
+                    if info.flag_bits & 0x1:
+                        raise AddonError("Encrypted add-on archive entries are not allowed")
                     mode = (info.external_attr >> 16) & 0o170000
-                    if mode not in (0, 0o100000, 0o040000):
+                    if mode not in (0, stat.S_IFREG, stat.S_IFDIR):
                         raise AddonError("Special files are not allowed")
-                    rel = PurePosixPath(info.filename)
-                    if prefix and str(rel).startswith(prefix + "/"):
-                        rel = PurePosixPath(*rel.parts[len(PurePosixPath(prefix).parts):])
-                    if not rel.parts:
+                    if (is_dir and mode == stat.S_IFREG) or (not is_dir and mode == stat.S_IFDIR):
+                        raise AddonError("Archive entry type does not match its path")
+                    raw_parts = tuple(raw_name.split("/"))
+                    if prefix_parts:
+                        if raw_parts[:len(prefix_parts)] != prefix_parts:
+                            raise AddonError("All package members must be inside the manifest directory")
+                        relative_parts = raw_parts[len(prefix_parts):]
+                    else:
+                        relative_parts = raw_parts
+                    if not relative_parts:
                         continue
-                    target = staging.joinpath(*rel.parts)
-                    if info.is_dir():
+                    relative = PurePosixPath(*relative_parts)
+                    folded = relative.as_posix().casefold()
+                    if folded in seen:
+                        raise AddonError("Duplicate or case-colliding path in add-on archive")
+                    ancestors = [
+                        "/".join(relative_parts[:index]).casefold()
+                        for index in range(1, len(relative_parts))
+                    ]
+                    if any(entry_types.get(parent) is False for parent in ancestors):
+                        raise AddonError("Add-on archive file is used as a parent directory")
+                    if not is_dir and any(existing.startswith(folded + "/") for existing in entry_types):
+                        raise AddonError("Add-on archive file collides with an existing directory")
+                    seen.add(folded)
+                    entry_types[folded] = is_dir
+                    target = staging.joinpath(*relative_parts)
+                    if is_dir:
                         target.mkdir(parents=True, exist_ok=True)
                         continue
                     # Keep package surface deliberately small and auditable.
