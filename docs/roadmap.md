@@ -140,3 +140,11 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Require exactly one regular, exactly-spelled addon.json and keep every member within its package root.
 - [x] Add host regressions for valid install, duplicate entries, path ambiguity, case collisions, prefix collisions and special files.
 - [ ] Verify third-party package compatibility and installation on physical muOS; host ZIP tests do not sandbox trusted add-on Python code.
+
+
+## 2026-12-02 — bounded add-on dependency graph
+
+- [x] Limit recursive dependency depth to 64 add-ons and report the full over-limit chain.
+- [x] Limit each compatibility evaluation to 256 unique dependency nodes to bound wide graphs.
+- [x] Add host regressions for both deep chains and wide dependency fan-out.
+- [ ] Keep dependency validation distinct from code sandboxing and publisher trust; physical muOS activation remains a separate release gate.
