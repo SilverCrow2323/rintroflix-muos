@@ -22,6 +22,8 @@ MAX_EXPANDED_BYTES = 24 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 256
 MAX_ARCHIVE_PATH_BYTES = 240
 MAX_ADDON_MANIFEST_BYTES = 64 * 1024
+MAX_DEPENDENCY_DEPTH = 64
+MAX_DEPENDENCY_NODES = 256
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,47}$")
 VERSION_RE = re.compile(r"^\d+(?:\.\d+){0,2}(?:[-+][0-9A-Za-z.-]+)?$")
 CONSTRAINT_RE = re.compile(r"^(>=|<=|==|>|<|~=)?\s*(\d+(?:\.\d+){0,2})$")
@@ -340,6 +342,18 @@ class AddonManager:
                     add_error("Dependency %s requires version %s" % (dependency_id, constraint))
                     continue
                 if dependency_id not in enabled or dependency_id in visited:
+                    continue
+                if len(stack) >= MAX_DEPENDENCY_DEPTH:
+                    add_error(
+                        "Dependency chain exceeds %s add-ons: %s"
+                        % (MAX_DEPENDENCY_DEPTH, " -> ".join(stack + (dependency_id,)))
+                    )
+                    continue
+                if len(visited) >= MAX_DEPENDENCY_NODES:
+                    add_error(
+                        "Dependency graph exceeds %s unique add-ons"
+                        % MAX_DEPENDENCY_NODES
+                    )
                     continue
                 visited.add(dependency_id)
                 visit(dependency_id, dependency, stack + (dependency_id,))
