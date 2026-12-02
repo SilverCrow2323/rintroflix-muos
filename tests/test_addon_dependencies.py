@@ -64,3 +64,33 @@ def test_rejects_dependency_cycles_with_the_cycle_path():
 
     errors = manager.compatibility_errors(root, ["root", "middle"])
     assert "Dependency cycle: root -> middle -> root" in errors
+
+def test_rejects_dependency_chain_beyond_the_depth_limit():
+    from rintroflix.addons import MAX_DEPENDENCY_DEPTH
+
+    manifests = []
+    enabled = []
+    for index in range(MAX_DEPENDENCY_DEPTH + 2):
+        addon_id = "node-%03d" % index
+        dependency = {"node-%03d" % (index + 1): ">=1.0"} if index < MAX_DEPENDENCY_DEPTH + 1 else {}
+        manifests.append(_manifest(addon_id, dependencies=dependency))
+        enabled.append(addon_id)
+    root = manifests[0]
+    manager = _manager(manifests, enabled)
+
+    errors = manager.compatibility_errors(root, enabled)
+    assert any("Dependency chain exceeds %s add-ons" % MAX_DEPENDENCY_DEPTH in error for error in errors)
+
+
+def test_bounds_wide_dependency_graph_without_recursing_every_branch():
+    from rintroflix.addons import MAX_DEPENDENCY_NODES
+
+    dependencies = {"leaf-%03d" % index: ">=1.0" for index in range(MAX_DEPENDENCY_NODES + 1)}
+    root = _manifest("root", dependencies=dependencies)
+    leaves = [_manifest(addon_id) for addon_id in dependencies]
+    enabled = ["root", *dependencies]
+    manager = _manager([root, *leaves], enabled)
+
+    errors = manager.compatibility_errors(root, enabled)
+    assert "Dependency graph exceeds %s unique add-ons" % MAX_DEPENDENCY_NODES in errors
+
