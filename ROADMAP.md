@@ -35,3 +35,11 @@ RintrofliX is a controller-first media application for muOS handhelds. It manage
 - [x] Reject unknown keys in the `requires` object so misspelled dependency declarations cannot be silently ignored.
 - [x] Add helper-level and manifest-loading regressions for numeric constraints and misspelled keys.
 - [ ] Verify add-on activation and dependency resolution on RG35XX H/muOS; host manifest tests do not prove playback or provider behavior.
+
+
+## 2026-12-02 — bounded add-on version parsing
+
+- [x] Limit numeric version and dependency-constraint components to ten decimal digits before integer conversion.
+- [x] Preserve the existing supported comparison operators and compatible-release boundaries.
+- [x] Add regressions for oversized components and the accepted ten-digit boundary.
+- [ ] Verify the updated source-sanity workflow; add-on activation and playback on physical muOS remain separate gates.
