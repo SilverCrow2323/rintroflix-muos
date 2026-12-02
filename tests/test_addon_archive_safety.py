@@ -87,8 +87,8 @@ class AddonArchiveSafetyTests(unittest.TestCase):
     def test_rejects_file_directory_prefix_collisions(self):
         with tempfile.TemporaryDirectory() as directory:
             members = _valid_members() + [
-                ("sample-addon/data", b"file", stat.S_IFREG | 0o644),
-                ("sample-addon/data/icon.png", b"child", stat.S_IFREG | 0o644),
+                ("sample-addon/data.txt", b"file", stat.S_IFREG | 0o644),
+                ("sample-addon/data.txt/icon.png", b"child", stat.S_IFREG | 0o644),
             ]
             with self.assertRaisesRegex(AddonError, "used as a parent directory"):
                 self._install(members, Path(directory))
@@ -101,6 +101,15 @@ class AddonArchiveSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(AddonError, "Special files"):
                 self._install(members, Path(directory))
 
+
+
+    def test_rejects_non_directory_package_root_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            members = _valid_members() + [
+                ("sample-addon", b"not a directory", stat.S_IFREG | 0o644)
+            ]
+            with self.assertRaisesRegex(AddonError, "Package root entry must be a directory"):
+                self._install(members, Path(directory))
 
 if __name__ == "__main__":
     unittest.main()
