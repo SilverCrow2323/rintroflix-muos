@@ -428,6 +428,8 @@ class AddonManager:
                     else:
                         relative_parts = raw_parts
                     if not relative_parts:
+                        if not is_dir:
+                            raise AddonError("Package root entry must be a directory")
                         continue
                     relative = PurePosixPath(*relative_parts)
                     folded = relative.as_posix().casefold()
