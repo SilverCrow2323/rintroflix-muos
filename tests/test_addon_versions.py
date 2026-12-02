@@ -23,13 +23,20 @@ class AddonVersionConstraintTests(unittest.TestCase):
         self.assertTrue(_satisfies("1.9.9", "<2.0"))
         self.assertTrue(_satisfies("1.2.0", "==1.2"))
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_version_suffixes_and_non_string_values_fail_closed(self):
         self.assertFalse(_satisfies("1.2.3-beta", "==1.2.3"))
         self.assertFalse(_satisfies("1.2.3+build7", "==1.2.3"))
         self.assertFalse(_satisfies(None, ">=0"))
         self.assertFalse(_satisfies(1, ">=0"))
+
+    def test_malformed_constraints_and_bool_values_fail_closed(self):
+        for constraint in ("~=1", ">=1.2.3rc1", "==", [], None, True):
+            with self.subTest(constraint=constraint):
+                self.assertFalse(_satisfies("1.2.3", constraint))
+        for version in (True, [], {}, " 1.2.3", "1.2.3 "):
+            with self.subTest(version=version):
+                self.assertFalse(_satisfies(version, ">=1"))
+
+
+if __name__ == "__main__":
+    unittest.main()
