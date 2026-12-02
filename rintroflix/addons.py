@@ -35,7 +35,13 @@ def _version_tuple(value):
     match = re.fullmatch(r"\d+(?:\.\d+){0,2}", value)
     if not match:
         return None
-    return tuple((list(map(int, value.split("."))) + [0, 0])[:3])
+    components = value.split(".")
+    if any(len(component) > 10 for component in components):
+        return None
+    try:
+        return tuple((list(map(int, components)) + [0, 0])[:3])
+    except ValueError:
+        return None
 
 
 def _constraint_parts(constraint):
