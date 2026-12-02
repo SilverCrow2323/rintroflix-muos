@@ -35,6 +35,16 @@ required add-on IDs to version constraints. Supported operators are `>=`, `<=`,
 `==`, `>`, `<` and `~=`. An add-on cannot be enabled until all requirements
 are satisfied; a required add-on cannot be disabled while enabled dependants remain.
 
+
+## Capability declarations
+
+The optional `capabilities` field must be an array of unique supported names:
+`actions`, `notifications`, `logging`, `settings`, `source` and `playback`.
+API v1 may declare the first four only. `source` and `playback` require API v2.
+Unknown names, duplicate values and non-array declarations are rejected during
+manifest validation. This declaration describes the add-on contract; it does not
+sandbox the Python entry point.
+
 ## API v1: actions only
 
 ```python

@@ -67,3 +67,8 @@ frontend exists in this release.
 - Anbernic RG35XX H / H700
 - 640×480 landscape panel
 - Gamepad-first navigation, 30 FPS UI loop
+
+
+## Add-on manifest type contract (2026-12-02)
+
+Manifest identity fields are schema values, not coercion opportunities: `id`, `entrypoint`, and `version` must be strings. Numeric or other JSON values are rejected before path resolution or activation. This keeps the API boundary deterministic and prevents a malformed manifest from being silently normalized into an accepted package.

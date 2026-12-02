@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- Run source-sanity CI for pull requests that change regression tests.
+- Reject embedded whitespace and Unicode control/format characters in stream, XMLTV and logo URLs before URL parsing.
+
+- Reject malformed and out-of-range ports in stream, logo and XMLTV playlist URLs.
+
+- Bound M3U/M3U8 playlist input, line length, channel count, XMLTV URLs and per-channel HTTP headers.
+- Reject unsupported stream URL schemes and non-HTTP logo/EPG URLs before handing entries to the player.
+
+
 ## 2.0.0 — Handheld Media Centre
 
 - Rebuilt the interface around a Kodi-inspired handheld media-centre layout.
