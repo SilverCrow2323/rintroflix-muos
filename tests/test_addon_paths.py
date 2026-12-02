@@ -100,6 +100,21 @@ class AddonPathIntegrityTests(unittest.TestCase):
                 with self.assertRaisesRegex(AddonError, "require add-on API v2"):
                     AddonManager._read_manifest(folder)
 
+    def test_rejects_non_string_manifest_identity_fields(self):
+        for field, value in (("id", 123), ("entrypoint", 7), ("version", 1)):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory) / "sample-addon"
+                folder.mkdir()
+                manifest = {
+                    "id": "sample-addon", "api_version": 1,
+                    "version": "1.0.0", "entrypoint": "addon.py",
+                }
+                manifest[field] = value
+                (folder / "addon.json").write_text(json.dumps(manifest), encoding="utf-8")
+                (folder / "addon.py").write_text("def register(api): pass\\n", encoding="utf-8")
+                with self.assertRaises(AddonError):
+                    AddonManager._read_manifest(folder)
+
     def test_rejects_non_integer_addon_api_versions(self):
         for api_version in (True, "1", 1.0):
             with self.subTest(api_version=api_version), tempfile.TemporaryDirectory() as directory:
