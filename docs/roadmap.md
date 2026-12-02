@@ -121,3 +121,12 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Include tests/** in the pull-request workflow path filter so regression-only commits run the source-sanity suite.
 - [x] Keep the source/parser path covered independently of test-only changes.
 - [ ] Require a completed workflow on the final PR head before considering the parser hardening validated.
+
+
+## 2026-12-02 — Transitive add-on dependency evaluation
+
+- [x] Evaluate enabled add-on requirements recursively rather than validating only the root add-on's direct dependencies.
+- [x] Detect dependency cycles and report the full cycle path before an add-on is loaded.
+- [x] Preserve explicit enabled/installed/version diagnostics and de-duplicate repeated errors in dependency diamonds.
+- [x] Add host regression cases for a valid dependency chain, a disabled transitive dependency, an incompatible transitive version and a dependency cycle.
+- Add-ons still execute as Python code in the application process; dependency validation is not a sandbox or publisher-authentication mechanism.
