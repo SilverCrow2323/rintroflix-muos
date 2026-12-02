@@ -130,3 +130,13 @@ A feature is not complete merely because its code compiles. It should have autom
 - [x] Preserve explicit enabled/installed/version diagnostics and de-duplicate repeated errors in dependency diamonds.
 - [x] Add host regression cases for a valid dependency chain, a disabled transitive dependency, an incompatible transitive version and a dependency cycle.
 - Add-ons still execute as Python code in the application process; dependency validation is not a sandbox or publisher-authentication mechanism.
+
+
+## 2026-12-02 — add-on archive namespace integrity
+
+- [x] Bound archive member count and path length before extraction.
+- [x] Reject absolute, traversal, backslash, drive-style, control-bearing and non-NFC member paths.
+- [x] Reject duplicate/case-colliding members, file/directory prefix conflicts, encrypted entries and special-file types.
+- [x] Require exactly one regular, exactly-spelled addon.json and keep every member within its package root.
+- [x] Add host regressions for valid install, duplicate entries, path ambiguity, case collisions, prefix collisions and special files.
+- [ ] Verify third-party package compatibility and installation on physical muOS; host ZIP tests do not sandbox trusted add-on Python code.
