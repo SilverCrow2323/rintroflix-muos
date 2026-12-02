@@ -21,6 +21,7 @@ MAX_ARCHIVE_BYTES = 12 * 1024 * 1024
 MAX_EXPANDED_BYTES = 24 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 256
 MAX_ARCHIVE_PATH_BYTES = 240
+MAX_ADDON_MANIFEST_BYTES = 64 * 1024
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,47}$")
 VERSION_RE = re.compile(r"^\d+(?:\.\d+){0,2}(?:[-+][0-9A-Za-z.-]+)?$")
 CONSTRAINT_RE = re.compile(r"^(>=|<=|==|>|<|~=)?\s*(\d+(?:\.\d+){0,2})$")
@@ -128,8 +129,19 @@ class AddonManager:
         if path.is_symlink():
             raise AddonError("Add-on manifest must not be a symlink")
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
+            manifest_stat = path.lstat()
+        except OSError as exc:
+            raise AddonError("Invalid addon.json: %s" % exc)
+        if not stat.S_ISREG(manifest_stat.st_mode):
+            raise AddonError("Add-on manifest must be a regular file")
+        if manifest_stat.st_size > MAX_ADDON_MANIFEST_BYTES:
+            raise AddonError("Add-on manifest exceeds the 64 KiB size limit")
+        try:
+            payload = path.read_bytes()
+            if len(payload) > MAX_ADDON_MANIFEST_BYTES:
+                raise AddonError("Add-on manifest exceeds the 64 KiB size limit")
+            data = json.loads(payload.decode("utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
             raise AddonError("Invalid addon.json: %s" % exc)
         if not isinstance(data, dict):
             raise AddonError("addon.json must contain an object")
