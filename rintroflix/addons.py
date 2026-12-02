@@ -290,7 +290,7 @@ class AddonManager:
                 self.errors.append((addon_id, "Load failed: %s" % str(exc)[:120]))
 
     def compatibility_errors(self, manifest, enabled_ids=None):
-        """Return unmet runtime/add-on requirements without executing code."""
+        """Return unmet runtime/add-on requirements, including transitive dependencies."""
         from .config import APP_VERSION
         errors = []
         requires = manifest.get("requires", {})
@@ -299,14 +299,36 @@ class AddonManager:
             errors.append("Requires RintrofliX %s (current %s)" % (app_constraint, APP_VERSION))
         enabled = set(self.app.cfg.get("enabled_addons", []) if enabled_ids is None else enabled_ids)
         installed = {item["manifest"]["id"]: item["manifest"] for item in self.items}
-        for dependency_id, constraint in requires.get("addons", {}).items():
-            dependency = installed.get(dependency_id)
-            if dependency_id not in enabled:
-                errors.append("Dependency %s is not enabled" % dependency_id)
-            elif dependency is None:
-                errors.append("Dependency %s is not installed" % dependency_id)
-            elif not _satisfies(dependency.get("version", "0.0.0"), constraint):
-                errors.append("Dependency %s requires version %s" % (dependency_id, constraint))
+        root_id = manifest.get("id", "<root>")
+        visited = set()
+        emitted = set()
+
+        def add_error(message):
+            if message not in emitted:
+                emitted.add(message)
+                errors.append(message)
+
+        def visit(owner_id, owner_manifest, stack):
+            dependencies = owner_manifest.get("requires", {}).get("addons", {})
+            for dependency_id, constraint in sorted(dependencies.items()):
+                if dependency_id in stack:
+                    add_error("Dependency cycle: " + " -> ".join(stack + (dependency_id,)))
+                    continue
+                if dependency_id not in enabled:
+                    add_error("Dependency %s is not enabled" % dependency_id)
+                dependency = installed.get(dependency_id)
+                if dependency is None:
+                    add_error("Dependency %s is not installed" % dependency_id)
+                    continue
+                if not _satisfies(dependency.get("version", "0.0.0"), constraint):
+                    add_error("Dependency %s requires version %s" % (dependency_id, constraint))
+                    continue
+                if dependency_id not in enabled or dependency_id in visited:
+                    continue
+                visited.add(dependency_id)
+                visit(dependency_id, dependency, stack + (dependency_id,))
+
+        visit(root_id, manifest, (root_id,))
         return errors
 
     def set_enabled(self, addon_id, enabled):
