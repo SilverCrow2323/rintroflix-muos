@@ -27,3 +27,11 @@ RintrofliX is a controller-first media application for muOS handhelds. It manage
 - **Manual host:** inspect logs, settings and add-on failure messages.
 - **Hardware:** RG35XX H with the declared muOS version; never infer hardware readiness from host CI.
 - **Target:** next 2.6.x maintenance release; stable release remains gated on physical playback and resource validation.
+
+
+## 2026-12-02 — strict add-on dependency manifest types
+
+- [x] Stop coercing numeric/boolean version constraints into strings; non-string values now fail closed.
+- [x] Reject unknown keys in the `requires` object so misspelled dependency declarations cannot be silently ignored.
+- [x] Add helper-level and manifest-loading regressions for numeric constraints and misspelled keys.
+- [ ] Verify add-on activation and dependency resolution on RG35XX H/muOS; host manifest tests do not prove playback or provider behavior.
