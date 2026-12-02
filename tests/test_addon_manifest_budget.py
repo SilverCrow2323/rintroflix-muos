@@ -26,10 +26,7 @@ class AddonManifestBudgetTests(unittest.TestCase):
                 AddonManager._read_manifest(folder)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
+class AddonRequirementManifestTests(unittest.TestCase):
     def test_manifest_rejects_non_string_app_constraint_and_unknown_requirement_key(self):
         valid = {"id": "sample-addon", "api_version": 1, "entrypoint": "addon.py", "version": "1.0",
                  "requires": {"rintroflix": "", "addons": {}}}
@@ -45,3 +42,7 @@ if __name__ == "__main__":
                 manifest_path.write_text(json.dumps({**valid, "requires": requirements}), encoding="utf-8")
                 with self.subTest(requirements=requirements), self.assertRaises(AddonError):
                     AddonManager._read_manifest(folder)
+
+
+if __name__ == "__main__":
+    unittest.main()
