@@ -29,6 +29,12 @@ class AddonVersionConstraintTests(unittest.TestCase):
         self.assertFalse(_satisfies(None, ">=0"))
         self.assertFalse(_satisfies(1, ">=0"))
 
+    def test_non_string_constraint_values_are_not_coerced(self):
+        for constraint in (0, 1, True, [], {}):
+            with self.subTest(constraint=constraint):
+                self.assertIsNone(_constraint_parts(constraint))
+                self.assertFalse(_satisfies("1.0", constraint))
+
     def test_malformed_constraints_and_bool_values_fail_closed(self):
         for constraint in ("~=1", ">=1.2.3rc1", "==", [], None, True):
             with self.subTest(constraint=constraint):
