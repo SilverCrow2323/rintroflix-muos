@@ -44,5 +44,16 @@ class AddonVersionConstraintTests(unittest.TestCase):
                 self.assertFalse(_satisfies(version, ">=1"))
 
 
+    def test_numeric_version_components_are_bounded(self):
+        huge = "9" * 11
+        self.assertIsNone(_constraint_parts(">=" + huge))
+        self.assertFalse(_satisfies(huge, ">=1"))
+        self.assertFalse(_satisfies("1." + huge, ">=1"))
+
+    def test_ten_digit_version_component_remains_supported(self):
+        self.assertTrue(_satisfies("9999999999.1", ">=9999999999"))
+        self.assertIsNone(_constraint_parts(">=" + "9" * 11))
+
+
 if __name__ == "__main__":
     unittest.main()
