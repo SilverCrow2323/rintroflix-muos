@@ -25,8 +25,8 @@ MAX_ADDON_MANIFEST_BYTES = 64 * 1024
 MAX_DEPENDENCY_DEPTH = 64
 MAX_DEPENDENCY_NODES = 256
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,47}$")
-VERSION_RE = re.compile(r"^\d+(?:\.\d+){0,2}(?:[-+][0-9A-Za-z.-]+)?$")
-CONSTRAINT_RE = re.compile(r"^(>=|<=|==|>|<|~=)?\s*(\d+(?:\.\d+){0,2})$")
+VERSION_RE = re.compile(r"^\d{1,10}(?:\.\d{1,10}){0,2}(?:[-+][0-9A-Za-z.-]{1,64})?$")
+CONSTRAINT_RE = re.compile(r"^(>=|<=|==|>|<|~=)?\s*(\d{1,10}(?:\.\d{1,10}){0,2})$")
 
 
 def _version_tuple(value):
