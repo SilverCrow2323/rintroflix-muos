@@ -39,7 +39,9 @@ def _version_tuple(value):
 
 
 def _constraint_parts(constraint):
-    match = CONSTRAINT_RE.fullmatch(str(constraint or ""))
+    if not isinstance(constraint, str):
+        return None
+    match = CONSTRAINT_RE.fullmatch(constraint)
     if not match:
         return None
     operator, wanted = match.groups()
@@ -198,8 +200,11 @@ class AddonManager:
         requires = data.get("requires", {})
         if not isinstance(requires, dict):
             raise AddonError("requires must be an object")
+        unknown_requirement_fields = set(requires) - {"rintroflix", "addons"}
+        if unknown_requirement_fields:
+            raise AddonError("Unknown requires fields: %s" % ", ".join(sorted(unknown_requirement_fields)))
         app_constraint = requires.get("rintroflix", "")
-        if app_constraint and _constraint_parts(app_constraint) is None:
+        if not isinstance(app_constraint, str) or (app_constraint and _constraint_parts(app_constraint) is None):
             raise AddonError("Invalid RintrofliX version constraint")
         addon_requirements = requires.get("addons", {})
         if not isinstance(addon_requirements, dict):
